@@ -16,5 +16,11 @@ data "authentik_flow" "default-authorization-flow" {
 }
 
 data "authentik_flow" "default-invalidation-flow" {
-  slug = "default-invalidation-flow"
+  slug = "default-provider-invalidation-flow"
+}
+
+data "authentik_certificate_key_pair" "books_signing" {
+  name              = "nombre-exacto-en-authentik"
+  fetch_certificate = false
+  fetch_key         = false
 }

@@ -1,2 +1,8 @@
 hosts: |
   0.0.0.0 placeholder
+forward:
+  # Upstream DNS servers, in order. Empty uses the node's /etc/resolv.conf.
+  # Example: [192.168.1.157, 1.1.1.1] asks AdGuard first and 1.1.1.1 only if AdGuard is down.
+  upstreams: []
+  # sequential: always the first server, the next one only if it does not answer.
+  policy: sequential

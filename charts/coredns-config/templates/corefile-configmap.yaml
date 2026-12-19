@@ -25,7 +25,13 @@ data:
           fallthrough
         }
         prometheus :9153
+        {{- with .Values.forward.upstreams }}
+        forward . {{ join " " . }} {
+          policy {{ default "sequential" $.Values.forward.policy }}
+        }
+        {{- else }}
         forward . /etc/resolv.conf
+        {{- end }}
         cache 30
         loop
         reload
