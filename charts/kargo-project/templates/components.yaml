@@ -1,16 +1,25 @@
 {{- $namespace := include "kargo-project.namespaceName" . }}
 {{- $folder := printf "%s/%s" .Values.kargo.type .Values.kargo.location }}
 {{- $autoPromoted := list }}
+{{- /* Each component has a Warehouse for each source of its stages. With shared, all the components have the same one. */}}
+{{- $warehouses := dict }}
 {{- range $component, $config := .Values.kargo.components }}
 {{- $sources := list }}
 {{- range $config.stages }}
 {{- $sources = concat $sources .sources | uniq }}
 {{- end }}
-{{- range $sourceName := $sources }}
-{{- $source := get $.Values.kargo.sources $sourceName | required (printf "kargo.sources.%s is required" $sourceName) }}
+{{- range $sources }}
+{{- $source := get $.Values.kargo.sources . | required (printf "kargo.sources.%s is required" .) }}
+{{- $name := ternary . (printf "%s-%s" $component .) (default false $source.shared) }}
+{{- $images := (get $warehouses $name | default dict).images | default list }}
+{{- $_ := set $warehouses $name (dict "sourceName" . "images" (concat $images $config.images)) }}
+{{- end }}
+{{- end }}
+{{- range $name, $warehouse := $warehouses }}
+{{- $source := get $.Values.kargo.sources $warehouse.sourceName }}
 {{- $criteria := list }}
-{{- $first := (first $config.images).repoURL }}
-{{- range $config.images }}
+{{- $first := (first $warehouse.images).repoURL }}
+{{- range $warehouse.images }}
 {{- if .sameTagAs }}
 {{- $criteria = append $criteria (printf "imageFrom('%s').Tag == imageFrom('%s').Tag" .repoURL .sameTagAs) }}
 {{- else if and $source.sameBuild (ne .repoURL $first) }}
@@ -22,17 +31,17 @@
 apiVersion: kargo.akuity.io/v1alpha1
 kind: Warehouse
 metadata:
-  name: {{ $component }}-{{ $sourceName }}
+  name: {{ $name }}
   namespace: {{ $namespace }}
 spec:
   subscriptions:
-    {{- range $config.images }}
+    {{- range $warehouse.images }}
     - image:
         repoURL: {{ .repoURL }}
         imageSelectionStrategy: SemVer
         strictSemvers: true
         discoveryLimit: {{ $source.discoveryLimit | default 5 }}
-        {{- with (get (.constraints | default dict) $sourceName) }}
+        {{- with (get (.constraints | default dict) $warehouse.sourceName) }}
         constraint: {{ . | quote }}
         {{- end }}
         allowTagsRegexes:
@@ -44,6 +53,7 @@ spec:
     expression: {{ join " && " . | quote }}
   {{- end }}
 {{- end }}
+{{- range $component, $config := .Values.kargo.components }}
 ---
 apiVersion: kargo.akuity.io/v1alpha1
 kind: PromotionTask
@@ -103,11 +113,11 @@ spec:
     {{- range $stage.sources }}
     - origin:
         kind: Warehouse
-        name: {{ $component }}-{{ . }}
+        name: {{ ternary . (printf "%s-%s" $component .) (default false (get $.Values.kargo.sources .).shared) }}
       sources:
-        {{- if $stage.after }}
+        {{- with get ($stage.after | default dict) . }}
         stages:
-          - {{ $stage.after }}
+          - {{ . }}
         {{- else }}
         direct: true
         {{- end }}

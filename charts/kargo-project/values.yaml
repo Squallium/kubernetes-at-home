@@ -80,8 +80,9 @@ kargo:
   #      pro-v2:
   #        color: "#a42ea6"
   #        sources: [releases]
-  #        # Only what has been in this stage.
-  #        after: dev
+  #        # Optional, for each source. Only the Freight that is already working in that stage.
+  #        after:
+  #          releases: dev
   #        path: pro-v2/core
   #        argocdApp: app-core-pro-v2
   # Which tags each source looks for. A component has a Warehouse, <component>-<source>, for each source of its stages.
@@ -90,7 +91,10 @@ kargo:
   #    allowTagsRegexes: ['^\d+\.\d+\.\d+$']
   #  previews:
   #    allowTagsRegexes: ['^\d+\.\d+\.\d+-build\.\d+$']
-  #    # There is no Freight until all the images of the component come from the same build: what follows the dash.
+  #    # There is no Freight until all the images come from the same build: what follows the dash.
   #    sameBuild: true
+  #    # Optional. One Warehouse, <source>, with the images of all the components. So a stage can wait for the one of
+  #    # another component.
+  #    shared: true
 # data adds fixed fields to the Secret, next to the ones from Vault.
 extSecrets: []
