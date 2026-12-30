@@ -1834,6 +1834,16 @@ entries:
     version: 0.0.1
   kargo-project:
   - apiVersion: v2
+    appVersion: 1.1.1
+    created: "2026-12-30T16:17:01.965633993Z"
+    description: A Helm chart for managing Kargo projects
+    digest: a0b434cec66fa2f07fbad8aca374214e81782ab1d0c1b114776d9a0b0cada813
+    name: kargo-project
+    type: application
+    urls:
+    - https://github.com/Squallium/kubernetes-at-home/releases/download/kargo-project-1.1.1/kargo-project-1.1.1.tgz
+    version: 1.1.1
+  - apiVersion: v2
     appVersion: 1.1.0
     created: "2026-12-30T15:33:11.009537397Z"
     description: A Helm chart for managing Kargo projects
@@ -3703,4 +3713,4 @@ entries:
     urls:
     - https://github.com/Squallium/kubernetes-at-home/releases/download/warracker-0.0.1/warracker-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-30T15:33:11.010071954Z"
+generated: "2026-12-30T16:17:01.966429361Z"
