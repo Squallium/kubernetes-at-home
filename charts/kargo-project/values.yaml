@@ -56,7 +56,6 @@ kargo:
   # and config, and creates the Warehouses and Stages of each component instead (templates/components.yaml).
   components: {}
   #  core:
-  #    # The Freight has all of them.
   #    images:
   #      - repoURL: ghcr.io/owner/app-core
   #        # Where its tag is, in the values.yaml of the stage.
@@ -80,12 +79,17 @@ kargo:
   #      pro-v2:
   #        color: "#a42ea6"
   #        sources: [releases]
-  #        # Optional, for each source. Only the Freight that is already working in that stage.
-  #        after:
-  #          releases: dev
+  #        # Optional. Only the Freight that is already working in all these stages, of any component.
+  #        after: [prod-ready]
   #        path: pro-v2/core
   #        argocdApp: app-core-pro-v2
-  # Which tags each source looks for. A component has a Warehouse, <component>-<source>, for each source of its stages.
+  # Stages that deploy nothing. They let the Freight through when it is working in all the stages of `after`.
+  controlFlow: {}
+  #  prod-ready:
+  #    color: orange
+  #    sources: [releases]
+  #    after: [dev]
+  # Which tags each source looks for. Each source is a Warehouse, with the images of all the components that use it.
   sources: {}
   #  releases:
   #    allowTagsRegexes: ['^\d+\.\d+\.\d+$']
@@ -93,8 +97,5 @@ kargo:
   #    allowTagsRegexes: ['^\d+\.\d+\.\d+-build\.\d+$']
   #    # There is no Freight until all the images come from the same build: what follows the dash.
   #    sameBuild: true
-  #    # Optional. One Warehouse, <source>, with the images of all the components. So a stage can wait for the one of
-  #    # another component.
-  #    shared: true
 # data adds fixed fields to the Secret, next to the ones from Vault.
 extSecrets: []

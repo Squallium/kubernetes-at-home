@@ -1,25 +1,19 @@
 {{- $namespace := include "kargo-project.namespaceName" . }}
 {{- $folder := printf "%s/%s" .Values.kargo.type .Values.kargo.location }}
 {{- $autoPromoted := list }}
-{{- /* Each component has a Warehouse for each source of its stages. With shared, all the components have the same one. */}}
-{{- $warehouses := dict }}
-{{- range $component, $config := .Values.kargo.components }}
-{{- $sources := list }}
+{{- /* A Warehouse for each source, with the images of all the components that use it. */}}
+{{- range $sourceName, $source := .Values.kargo.sources }}
+{{- $images := list }}
+{{- range $config := $.Values.kargo.components }}
+{{- $used := false }}
 {{- range $config.stages }}
-{{- $sources = concat $sources .sources | uniq }}
+{{- if has $sourceName .sources }}{{ $used = true }}{{ end }}
 {{- end }}
-{{- range $sources }}
-{{- $source := get $.Values.kargo.sources . | required (printf "kargo.sources.%s is required" .) }}
-{{- $name := ternary . (printf "%s-%s" $component .) (default false $source.shared) }}
-{{- $images := (get $warehouses $name | default dict).images | default list }}
-{{- $_ := set $warehouses $name (dict "sourceName" . "images" (concat $images $config.images)) }}
+{{- if $used }}{{ $images = concat $images $config.images }}{{ end }}
 {{- end }}
-{{- end }}
-{{- range $name, $warehouse := $warehouses }}
-{{- $source := get $.Values.kargo.sources $warehouse.sourceName }}
 {{- $criteria := list }}
-{{- $first := (first $warehouse.images).repoURL }}
-{{- range $warehouse.images }}
+{{- $first := (first $images).repoURL }}
+{{- range $images }}
 {{- if .sameTagAs }}
 {{- $criteria = append $criteria (printf "imageFrom('%s').Tag == imageFrom('%s').Tag" .repoURL .sameTagAs) }}
 {{- else if and $source.sameBuild (ne .repoURL $first) }}
@@ -31,17 +25,17 @@
 apiVersion: kargo.akuity.io/v1alpha1
 kind: Warehouse
 metadata:
-  name: {{ $name }}
+  name: {{ $sourceName }}
   namespace: {{ $namespace }}
 spec:
   subscriptions:
-    {{- range $warehouse.images }}
+    {{- range $images }}
     - image:
         repoURL: {{ .repoURL }}
         imageSelectionStrategy: SemVer
         strictSemvers: true
         discoveryLimit: {{ $source.discoveryLimit | default 5 }}
-        {{- with (get (.constraints | default dict) $warehouse.sourceName) }}
+        {{- with (get (.constraints | default dict) $sourceName) }}
         constraint: {{ . | quote }}
         {{- end }}
         allowTagsRegexes:
@@ -113,11 +107,13 @@ spec:
     {{- range $stage.sources }}
     - origin:
         kind: Warehouse
-        name: {{ ternary . (printf "%s-%s" $component .) (default false (get $.Values.kargo.sources .).shared) }}
+        name: {{ . }}
       sources:
-        {{- with get ($stage.after | default dict) . }}
+        {{- with $stage.after }}
+        # The Freight has to be working in all of them.
+        availabilityStrategy: All
         stages:
-          - {{ . }}
+          {{- toYaml . | nindent 10 }}
         {{- else }}
         direct: true
         {{- end }}
@@ -133,6 +129,28 @@ spec:
             - name: argocdApp
               value: {{ $stage.argocdApp }}
 {{- end }}
+{{- end }}
+{{- /* A Stage that deploys nothing: it only lets the Freight through when it is working in all the Stages of `after`. */}}
+{{- range $name, $stage := .Values.kargo.controlFlow }}
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: {{ $name }}
+  namespace: {{ $namespace }}
+  annotations:
+    kargo.akuity.io/color: {{ $stage.color | quote }}
+spec:
+  requestedFreight:
+    {{- range $stage.sources }}
+    - origin:
+        kind: Warehouse
+        name: {{ . }}
+      sources:
+        availabilityStrategy: All
+        stages:
+          {{- toYaml $stage.after | nindent 10 }}
+    {{- end }}
 {{- end }}
 {{- with $autoPromoted }}
 ---
