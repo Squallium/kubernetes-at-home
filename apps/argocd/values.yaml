@@ -1,6 +1,6 @@
 global:
   image:
-    tag: v3.5.5
+    tag: v3.6.7
 
 server:
   ingress:
@@ -19,7 +19,7 @@ server:
 repoServer:
   image:
     repository: ghcr.io/squallium/kubernetes-at-home/helm-secrets-argocd-repo-server
-    tag: v3.5.5-helm-secrets-4.7.9
+    tag: v3.6.7-helm-secrets-4.7.12
     imagePullPolicy: Always
   volumes:
     - configMap:
@@ -104,6 +104,14 @@ configs:
       hs.status = "Healthy"
       hs.message = "Ingress managed by Traefik"
       return hs
+    # Argo CD no vigila ni muestra las copias que crea Velero: se ven en Velero UI.
+    # Se suman a las exclusiones que ya trae el chart. Los Schedule no se excluyen, porque los despliega Argo CD.
+    resourceExclusionsAdditional:
+      - apiGroups:
+          - velero.io
+        kinds:
+          - Backup
+          - PodVolumeBackup
 
 dex:
   enabled: false  # Deactivate SSO/OAuth (we'll enable it later)
