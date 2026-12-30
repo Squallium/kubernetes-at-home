@@ -52,4 +52,45 @@ kargo:
     repoURL: git@github.com:Squallium/kubernetes-at-home.git
     imageVersion:
       tagKey: image.tag
+  # For an app with several images or several Argo CD Applications. With components, the chart ignores warehouse, stages
+  # and config, and creates the Warehouses and Stages of each component instead (templates/components.yaml).
+  components: {}
+  #  core:
+  #    # The Freight has all of them.
+  #    images:
+  #      - repoURL: ghcr.io/owner/app-core
+  #        # Where its tag is, in the values.yaml of the stage.
+  #        tagKey: core.image.tag
+  #        # Optional. Semver constraint for each source.
+  #        constraints:
+  #          releases: ">=1.0.0"
+  #      - repoURL: ghcr.io/owner/app-core-migrate
+  #        tagKey: migrations.image.tag
+  #        # Optional. There is no Freight until both images have the same tag.
+  #        sameTagAs: ghcr.io/owner/app-core
+  #    stages:
+  #      dev:
+  #        color: green
+  #        # Whose Freight it accepts.
+  #        sources: [releases, previews]
+  #        # Folder of its values.yaml, inside <type>/<location>.
+  #        path: development/core
+  #        argocdApp: app-core-development
+  #        autoPromotion: true
+  #      pro-v2:
+  #        color: "#a42ea6"
+  #        sources: [releases]
+  #        # Only what has been in this stage.
+  #        after: dev
+  #        path: pro-v2/core
+  #        argocdApp: app-core-pro-v2
+  # Which tags each source looks for. A component has a Warehouse, <component>-<source>, for each source of its stages.
+  sources: {}
+  #  releases:
+  #    allowTagsRegexes: ['^\d+\.\d+\.\d+$']
+  #  previews:
+  #    allowTagsRegexes: ['^0\.0\.0-build\.\d+$']
+  #    # There is no Freight until all the images of the component have the same tag.
+  #    sameTag: true
+# data adds fixed fields to the Secret, next to the ones from Vault.
 extSecrets: []

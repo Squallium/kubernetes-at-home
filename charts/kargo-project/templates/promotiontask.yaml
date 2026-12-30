@@ -1,3 +1,4 @@
+{{- if not .Values.kargo.components }}
 apiVersion: kargo.akuity.io/v1alpha1
 kind: PromotionTask
 metadata:
@@ -117,4 +118,5 @@ spec:
       config:
         apps:
           - name: ${{`{{ vars.argocdApp }}`}}
+{{- end }}
 {{- end }}

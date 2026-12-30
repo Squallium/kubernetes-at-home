@@ -1,3 +1,4 @@
+{{- if not .Values.kargo.components }}
 {{- range $name, $stage := .Values.kargo.stages }}
 {{ if and $stage.enabled (not $stage.onlyConfig) -}}
 apiVersion: kargo.akuity.io/v1alpha1
@@ -69,4 +70,5 @@ spec:
               value: {{ $.Values.kargo.name }}-config{{ $stage.argoCDAppSuffix }}
 ---
 {{ end -}}
+{{- end }}
 {{- end }}

@@ -1,3 +1,4 @@
+{{- if not .Values.kargo.components }}
 {{- if .Values.kargo.warehouse.enabled }}
 apiVersion: kargo.akuity.io/v1alpha1
 kind: Warehouse
@@ -39,4 +40,5 @@ spec:
       name: {{ .Values.kargo.config.warehouse.chart.name }}
       discoveryLimit: {{ .Values.kargo.config.warehouse.chart.discoveryLimit | default 3 }}
       semverConstraint: {{ .Values.kargo.config.warehouse.chart.semverConstraint }}
+{{- end }}
 {{- end }}
