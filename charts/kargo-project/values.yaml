@@ -89,8 +89,8 @@ kargo:
   #  releases:
   #    allowTagsRegexes: ['^\d+\.\d+\.\d+$']
   #  previews:
-  #    allowTagsRegexes: ['^0\.0\.0-build\.\d+$']
-  #    # There is no Freight until all the images of the component have the same tag.
-  #    sameTag: true
+  #    allowTagsRegexes: ['^\d+\.\d+\.\d+-build\.\d+$']
+  #    # There is no Freight until all the images of the component come from the same build: what follows the dash.
+  #    sameBuild: true
 # data adds fixed fields to the Secret, next to the ones from Vault.
 extSecrets: []
